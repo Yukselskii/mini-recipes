@@ -10,7 +10,6 @@ export const useForm = (initialValues, onSubmitCallback) => {
       ...prevValues,
       [name]: value
     }));
-    // Clear error for this field when user starts typing
     if (errors[name]) {
       setErrors(prevErrors => ({
         ...prevErrors,

@@ -48,8 +48,10 @@ export const Catalog = () => {
 
         {isLoading ? (
           <p className="text-center">Loading recipes...</p>
+        ) : recipes.length === 0 ? (
+          <p className="text-center">No recipes available yet.</p>
         ) : filteredRecipes.length === 0 ? (
-          <p className="text-center">No recipes found.</p>
+          <p className="text-center">No recipes match your search.</p>
         ) : (
           <div className="recipes-grid">
             {filteredRecipes.map(recipe => (

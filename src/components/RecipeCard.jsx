@@ -16,8 +16,6 @@ export const RecipeCard = ({ recipe, showActions, onEdit, onDelete }) => {
         <h3 className="recipe-card-title">{recipe.title}</h3>
         <p className="recipe-card-author">By {recipe.author}</p>
         <div className="recipe-card-footer">
-          <span className="recipe-likes">❤️ {recipe.likes} likes</span>
-          
           {showActions ? (
             <div className="recipe-actions">
               <button 
@@ -43,4 +41,3 @@ export const RecipeCard = ({ recipe, showActions, onEdit, onDelete }) => {
     </div>
   );
 };
-

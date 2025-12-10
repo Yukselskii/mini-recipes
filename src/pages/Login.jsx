@@ -78,12 +78,6 @@ export const Login = () => {
           <p className="form-footer">
             Don't have an account? <Link to="/register" className="form-link">Register here</Link>
           </p>
-
-          <div className="demo-credentials">
-            <p><strong>Demo credentials:</strong></p>
-            <p>Email: admin@recipes.com</p>
-            <p>Password: admin123</p>
-          </div>
         </div>
       </div>
     </div>

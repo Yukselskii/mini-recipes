@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../hooks/useAuthContext';
+import { useNotification } from '../contexts/NotificationContext';
 import { useForm } from '../hooks/useForm';
 import { createRecipe } from '../services/recipeService';
 import '../styles/forms.css';
@@ -8,6 +9,7 @@ import '../styles/forms.css';
 export const CreateRecipe = () => {
   const navigate = useNavigate();
   const { user } = useAuthContext();
+  const { showSuccess } = useNotification();
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -19,7 +21,6 @@ export const CreateRecipe = () => {
       instructions: ''
     },
     async (formValues) => {
-      // Validation
       if (!formValues.title || !formValues.imageUrl || !formValues.ingredients || !formValues.instructions) {
         setError('Please fill in all fields');
         return;
@@ -30,7 +31,7 @@ export const CreateRecipe = () => {
 
       try {
         await createRecipe(formValues, user.id, user.name);
-        alert('Recipe created successfully!');
+        showSuccess('Recipe created successfully!');
         navigate('/my-recipes');
       } catch (err) {
         setError(err.message || 'Failed to create recipe');
@@ -125,4 +126,3 @@ export const CreateRecipe = () => {
     </div>
   );
 };
-

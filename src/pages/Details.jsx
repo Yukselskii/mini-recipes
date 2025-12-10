@@ -1,15 +1,19 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { getRecipeById, deleteRecipe, likeRecipe } from '../services/recipeService';
+import { getRecipeById, deleteRecipe } from '../services/recipeService';
 import { useAuthContext } from '../hooks/useAuthContext';
+import { useNotification } from '../contexts/NotificationContext';
 import '../styles/recipes.css';
+import '../styles/notifications.css';
 
 export const Details = () => {
   const { recipeId } = useParams();
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuthContext();
+  const { showSuccess, showError } = useNotification();
   const [recipe, setRecipe] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   useEffect(() => {
     const loadRecipe = async () => {
@@ -30,28 +34,24 @@ export const Details = () => {
     loadRecipe();
   }, [recipeId, navigate]);
 
-  const handleLike = async () => {
-    try {
-      const updatedRecipe = await likeRecipe(recipeId);
-      if (updatedRecipe) {
-        setRecipe(updatedRecipe);
-      }
-    } catch (error) {
-      console.error('Error liking recipe:', error);
-    }
+  const handleDeleteClick = () => {
+    setShowDeleteConfirm(true);
   };
 
-  const handleDelete = async () => {
-    if (window.confirm('Are you sure you want to delete this recipe?')) {
-      try {
-        await deleteRecipe(recipeId);
-        alert('Recipe deleted successfully!');
-        navigate('/my-recipes');
-      } catch (error) {
-        console.error('Error deleting recipe:', error);
-        alert('Failed to delete recipe');
-      }
+  const handleCancelDelete = () => {
+    setShowDeleteConfirm(false);
+  };
+
+  const handleConfirmDelete = async () => {
+    try {
+      await deleteRecipe(recipeId);
+      showSuccess('Recipe deleted successfully!');
+      navigate('/my-recipes');
+    } catch (error) {
+      console.error('Error deleting recipe:', error);
+      showError('Failed to delete recipe');
     }
+    setShowDeleteConfirm(false);
   };
 
   if (isLoading) {
@@ -73,7 +73,6 @@ export const Details = () => {
             <div className="recipe-details-info">
               <h1 className="recipe-details-title">{recipe.title}</h1>
               <p className="recipe-details-author">By {recipe.author}</p>
-              <p className="recipe-likes-large">❤️ {recipe.likes} likes</p>
             </div>
           </div>
 
@@ -94,18 +93,12 @@ export const Details = () => {
               Back to Catalog
             </Link>
 
-            {isAuthenticated && !isOwner && (
-              <button onClick={handleLike} className="btn btn-primary">
-                ❤️ Like Recipe
-              </button>
-            )}
-
             {isOwner && (
               <>
                 <Link to={`/edit/${recipe.id}`} className="btn btn-secondary">
                   Edit Recipe
                 </Link>
-                <button onClick={handleDelete} className="btn btn-danger">
+                <button onClick={handleDeleteClick} className="btn btn-danger">
                   Delete Recipe
                 </button>
               </>
@@ -113,7 +106,23 @@ export const Details = () => {
           </div>
         </div>
       </div>
+
+      {showDeleteConfirm && (
+        <div className="confirm-overlay">
+          <div className="confirm-dialog">
+            <h3>Delete Recipe</h3>
+            <p>Are you sure you want to delete this recipe? This action cannot be undone.</p>
+            <div className="confirm-actions">
+              <button onClick={handleCancelDelete} className="btn btn-secondary">
+                Cancel
+              </button>
+              <button onClick={handleConfirmDelete} className="btn btn-danger">
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
-

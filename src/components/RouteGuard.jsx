@@ -13,13 +13,11 @@ export const RouteGuard = ({ children, requireAuth = true }) => {
   }
 
   if (requireAuth && !isAuthenticated) {
-    // User must be logged in to access this route
     return <Navigate to="/login" replace />;
   }
 
   if (!requireAuth && isAuthenticated) {
-    // User must be logged out to access this route (login/register pages)
-    return <Navigate to="/" replace />;
+    return <Navigate to="/catalog" replace />;
   }
 
   return children;

@@ -43,6 +43,8 @@ export const Home = () => {
           
           {isLoading ? (
             <p className="text-center">Loading recipes...</p>
+          ) : featuredRecipes.length === 0 ? (
+            <p className="text-center">No featured recipes available yet.</p>
           ) : (
             <div className="recipes-grid">
               {featuredRecipes.map(recipe => (

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../hooks/useAuthContext';
+import { useNotification } from '../contexts/NotificationContext';
 import { useForm } from '../hooks/useForm';
 import { getRecipeById, updateRecipe } from '../services/recipeService';
 import '../styles/forms.css';
@@ -9,6 +10,7 @@ export const EditRecipe = () => {
   const { recipeId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuthContext();
+  const { showSuccess, showError } = useNotification();
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingRecipe, setIsLoadingRecipe] = useState(true);
@@ -21,7 +23,6 @@ export const EditRecipe = () => {
       instructions: ''
     },
     async (formValues) => {
-      // Validation
       if (!formValues.title || !formValues.imageUrl || !formValues.ingredients || !formValues.instructions) {
         setError('Please fill in all fields');
         return;
@@ -32,7 +33,7 @@ export const EditRecipe = () => {
 
       try {
         await updateRecipe(recipeId, formValues);
-        alert('Recipe updated successfully!');
+        showSuccess('Recipe updated successfully!');
         navigate(`/recipes/${recipeId}`);
       } catch (err) {
         setError(err.message || 'Failed to update recipe');
@@ -51,7 +52,7 @@ export const EditRecipe = () => {
           return;
         }
         if (recipe.ownerId !== user.id) {
-          alert('You can only edit your own recipes!');
+          showError('You can only edit your own recipes!');
           navigate('/');
           return;
         }
@@ -70,7 +71,7 @@ export const EditRecipe = () => {
     };
 
     loadRecipe();
-  }, [recipeId, navigate, user.id, setValues]);
+  }, [recipeId, navigate, user.id, setValues, showError]);
 
   if (isLoadingRecipe) {
     return (
@@ -165,4 +166,3 @@ export const EditRecipe = () => {
     </div>
   );
 };
-

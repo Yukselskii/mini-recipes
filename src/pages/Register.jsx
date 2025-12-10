@@ -13,7 +13,6 @@ export const Register = () => {
   const { values, handleChange, handleSubmit } = useForm(
     { name: '', email: '', password: '', confirmPassword: '' },
     async (formValues) => {
-      // Validation
       if (!formValues.name || !formValues.email || !formValues.password || !formValues.confirmPassword) {
         setError('Please fill in all fields');
         return;
